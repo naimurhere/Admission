@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admission Game 2025</title>
+<style>
+  :root{
+    --bg:#0b0818;--accent:#a855f7;--text:#e2e8f0;
+    --red:#ef4444;--green:#22c55e;--grey:#64748b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;
+    padding:14px 8px;line-height:1.4;
+  }
+  h1{font-size:30px;font-weight:900;text-align:center;margin:10px 0 6px;
+    background:linear-gradient(90deg,#c084fc,#a855f7,#f472b6);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .countdown{text-align:center;font-size:18px;font-weight:900;padding:12px;
+    background:rgba(168,85,247,0.2);border-radius:12px;width:100%;max-width:380px;
+    margin-bottom:20px;color:#c084fc;}
+  .next-unit{font-size:23px;color:#f472b6;}
+  #list,.add{width:100%;max-width:380px;}
+
+  /* FULL DATE CARD — UNIQUE GRADIENT PER DAY */
+  .date-card{
+    border-radius:14px;padding:12px;margin-bottom:14px;
+    border:none;box-shadow:0 4px 20px rgba(0,0,0,0.4);
+    overflow:hidden;position:relative;
+  }
+  .date-card:nth-child(1)  {background:linear-gradient(135deg,#4c1d95,#7c3aed,#a855f7);}
+  .date-card:nth-child(2)  {background:linear-gradient(135deg,#7e22ce,#d946ef,#f0abfc);}
+  .date-card:nth-child(3)  {background:linear-gradient(135deg,#be123c,#ec4899,#f759ab);}
+  .date-card:nth-child(4)  {background:linear-gradient(135deg,#ea580c,#f97316,#fb923c);}
+  .date-card:nth-child(5)  {background:linear-gradient(135deg,#dc2626,#ef4444,#f87171);}
+  .date-card:nth-child(6)  {background:linear-gradient(135deg,#16a34a,#22c55e,#86efac);}
+  .date-card:nth-child(7)  {background:linear-gradient(135deg,#0891b2,#06b6d4,#22d3ee);}
+  .date-card:nth-child(8)  {background:linear-gradient(135deg,#3b82f6,#6366f1,#8b5cf6);}
+  .date-card:nth-child(9)  {background:linear-gradient(135deg,#6d28d9,#9333ea,#c084fc);}
+  .date-card:nth-child(10) {background:linear-gradient(135deg,#1e293b,#475569,#64748b);}
+  .date-card:nth-child(n+11) {background:linear-gradient(135deg,#1e1b4b,#312e81,#4c1d95);}
+
+  .conflict{border-left:6px solid #ff006e !important;}
+  .completed-card{opacity:0.7;border-left:6px solid #22c55e !important;}
+  .skipped-card{opacity:0.7;border-left:6px solid #94a3b8 !important;}
+
+  .conflict-alert{
+    background:#ff006e;color:white;padding:6px 10px;border-radius:6px;
+    margin:6px 0;font-weight:900;font-size:12px;text-align:center;
+  }
+  .date-header{
+    text-align:center;font-size:15px;font-weight:900;color:white;
+    background:rgba(0,0,0,0.4);padding:7px;border-radius:8px;margin-bottom:9px;
+    backdrop-filter:blur(4px);
+  }
+  .exam{
+    background:rgba(255,255,255,0.12);border-radius:10px;padding:11px 10px;
+    margin:8px 0;text-align:center;position:relative;
+    backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.15);
+  }
+  .unit{font-size:18px;font-weight:900;color:#fff;margin:3px 0;}
+  .time{font-size:15.5px;color:#a5f3fc;font-weight:700;}
+  .countdown-small{font-size:12.5px;color:#ff8a65;font-weight:800;}
+  .safe{font-size:8px;background:#22c55e;color:white;padding:2px 7px;
+    border-radius:50px;display:inline-block;}
+  .clash-warning{color:#ff006e;font-size:10px;font-weight:800;margin-top:3px;}
+
+  /* 8px ICONS */
+  .left-actions{position:absolute;bottom:4px;left:4px;display:flex;gap:4px;z-index:10;}
+  .right-action{position:absolute;bottom:4px;right:4px;z-index:10;}
+  .cact{
+    width:18px;height:18px;border-radius:6px;
+    background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);
+    color:white;font-size:8px !important;line-height:1;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    backdrop-filter:blur(10px);user-select:none;
+  }
+  .cact:hover{transform:scale(1.5);background:rgba(255,255,255,0.35);}
+
+  .gap-info{
+    text-align:center;padding:10px 0;margin:8px 0 16px;font-size:15px;
+    font-weight:900;color:#c084fc;background:rgba(168,85,247,0.18);
+    border-radius:10px;border:1px dashed rgba(168,85,247,0.4);
+  }
+  .section-title{text-align:center;color:#94a3b8;font-size:15px;font-weight:900;margin:40px 0 16px;}
+  .add{background:rgba(20,15,42,0.7);border-radius:14px;padding:18px;margin:35px 0;
+    border:2px dashed rgba(168,85,247,0.5);text-align:center;backdrop-filter:blur(8px);}
+  input,select{width:100%;padding:12px;margin:7px 0;
+    background:rgba(30,20,80,0.6);border:1px solid var(--accent);
+    border-radius:9px;color:white;font-size:16px;}
+  input::placeholder{color:#c4b5fd;opacity:0.9;}
+  button{width:100%;padding:14px;background:linear-gradient(90deg,#a855f7,#e879f9);
+    border:none;border-radius:10px;color:white;font-size:18px;font-weight:900;
+    margin-top:12px;cursor:pointer;box-shadow:0 4px 15px rgba(168,85,247,0.4);}
+  .footer{text-align:center;margin:70px 0 40px;color:#94a3b8;line-height:1.9;
+    font-size:18px;font-weight:600;width:100%;max-width:380px;}
+</style>
+</head>
+<body>
+
+<h1>Admission Game 2025</h1>
+<div class="countdown" id="mainCountdown">Loading...</div>
+<div id="list"></div>
+
+<div class="add">
+  <input type="date" id="date">
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+    <input type="number" id="sh" placeholder="H" min="1" max="12">
+    <input type="number" id="sm" placeholder="M" min="0" max="59">
+    <select id="sampm"><option>AM</option><option>PM</option></select>
+  </div>
+  <div style="font-size:26px;color:#e879f9;margin:10px 0;">→</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+    <input type="number" id="eh" placeholder="H" min="1" max="12">
+    <input type="number" id="em" placeholder="M" min="0" max="59">
+    <select id="eampm"><option>AM</option><option>PM</option></select>
+  </div>
+  <input type="text" id="unit" placeholder="Unit / University Name">
+  <button onclick="addExam()">ADD EXAM</button>
+</div>
+
+<div class="footer">
+  <strong>Those laughing today will cry tomorrow</strong><br><br>
+  Those saying "you can't" — you'll silence them<br><br>
+  <strong>Your name is already written on the top line</strong><br>
+  Just finish the war<br><br>
+  Now become fire<br>
+  The rest will write history
+</div>
+
+<script>
+let exams = JSON.parse(localStorage.getItem("admissionGame2025")) || [
+  {Tyrule:"2025-11-28", s:"10:00", e:"11:20", u:"DU IBA"},
+  {d:"2025-12-13", s:"11:00", e:"12:30", u:"DU B Unit (Arts)"},
+  {d:"2025-12-18", s:"10:00", e:"12:00", u:"KU Business (D)"},
+  {d:"2025-12-18", s:"13:30", e:"15:30", u:"KU Arts (C)", safe:true},
+  {d:"2025-12-27", s:"11:00", e:"12:00", u:"JnU Business (C)"},
+  {d:"2026-01-09", s:"11:00", e:"12:00", u:"JnU Arts/Social (D)"},
+  {d:"2026-01-09", s:"15:30", e:"16:30", u:"BUP Business (FBS)", safe:true},
+  {d:"2026-01-10", s:"15:30", e:"16:30", u:"BUP FASS"},
+  {d:"2026-01-17", s:"15:30", e:"16:30", u:"BUP FSSS"},
+  {d:"2026-01-30", s:"10:00", e:"11:30", u:"BMU Law"},
+  {d:"2026-01-30", s:"15:30", e:"16:30", u:"BMU BBA"},
+  {d:"2026-01-30", s:"15:30", e:"16:30", u:"JnU FSSS (B)"}
+];
+
+function daysBetween(d1,d2){
+  return Math.round((new Date(d2) - new Date(d1)) / 86400000);
+}
+function timeLeft(d,t){
+  const diff = new Date(d+"T"+t) - new Date();
+  if(diff <= 0) return "DONE";
+  const days = Math.floor(diff/86400000),
+        h = Math.floor((diff%86400000)/3600000),
+        m = Math.floor((diff%3600000)/60000),
+        s = Math.floor((diff%60000)/1000);
+  return `${days}d ${h}h ${m}m ${s}s`;
+}
+
+function action(i,type){
+  if(type==="del"){
+    if(confirm("Delete this exam?")) exams.splice(i,1);
+  } else {
+    exams[i].status = type;
+  }
+  render();
+}
+
+function render(){
+  const now = new Date();
+  exams.sort((a,b) => new Date(a.d+"T"+a.s) - new Date(b.d+"T"+b.s));
+
+  const upcoming = exams.filter(e => new Date(e.d+"T"+e.e) > now && e.status !== "skip");
+  const completed = exams.filter(e => e.status === "done" || new Date(e.d+"T"+e.e) <= now);
+  const skipped = exams.filter(e => e.status === "skip");
+
+  const next = upcoming[0];
+  document.getElementById("mainCountdown").innerHTML = next
+    ? `Next: <span class="next-unit">${next.u}</span><br>${timeLeft(next.d,next.s)}`
+    : "All battles over — You won the war";
+
+  let html = "";
+  let dateCardIndex = 0;
+
+  const renderGroup = (list, type, showGap = false) => {
+    if(!list.length) return;
+    const byDate = {};
+    list.forEach(e => { byDate[e.d] = byDate[e.d] || []; byDate[e.d].push(e); });
+    const dates = Object.keys(byDate).sort();
+
+    dates.forEach((date, i) => {
+      dateCardIndex++;
+      const dayExams = byDate[date];
+      let conflict = false;
+      let conflictPairs = [];
+      if(type === "upcoming" && dayExams.length > 1){
+        for(let j=0; j<dayExams.length; j++){
+          for(let k=j+1; k<dayExams.length; k++){
+            const a = dayExams[j], b = dayExams[k];
+            if(new Date(a.d+"T"+a.s) < new Date(b.d+"T"+b.e) && new Date(a.d+"T"+a.e) > new Date(b.d+"T"+b.s)){
+              conflict = true;
+              conflictPairs.push(`${a.u} ↔ ${b.u}`);
+            }
+          }
+        }
+      }
+      const conflictMsg = conflict ? `<div class="conflict-alert">CONFLICT: ${conflictPairs.join(" | ")}</div>` : "";
+      const cardClass = type==="upcoming" ? (conflict?"conflict":"") : 
+                        type==="completed"?"completed-card":"skipped-card";
+
+      if(showGap && i > 0){
+        const gap = daysBetween(dates[i-1], date);
+        html += `<div class="gap-info">${gap} day${gap>1?'s':''} gap → ${gap} day${gap>1?'s':''} to prepare</div>`;
+      }
+
+      html += `<div class="date-card ${cardClass}">
+        <div class="date-header">${new Date(date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</div>
+        ${conflictMsg}`;
+
+      dayExams.forEach(ex => {
+        const idx = exams.indexOf(ex);
+        const hasClash = conflict && !ex.safe;
+        html += `<div class="exam">
+          <div class="left-actions">
+            ${type==="upcoming" ? `
+            <button class="cact" onclick="action(${idx},'done')">Check</button>
+            <button class="cact" onclick="action(${idx},'skip')">Cross</button>` : ''}
+          </div>
+          <div class="right-action">
+            <button class="cact" onclick="action(${idx},'del')">Delete</button>
+          </div>
+          <div class="unit">${ex.u}</div>
+          <div class="time">${ex.s.slice(0,5)} – ${ex.e.slice(0,5)}</div>
+          ${type==="upcoming" ? `<div class="countdown-small">${timeLeft(ex.d,ex.s)}</div>` : ''}
+          ${ex.safe ? '<div class="safe">SAFE</div>' : ''}
+          ${hasClash ? '<div class="clash-warning">Possible Clash!</div>' : ''}
+        </div>`;
+      });
+      html += `</div>`;
+    });
+  };
+
+  renderGroup(upcoming, "upcoming", true);
+  if(skipped.length) { html += `<div class="section-title">SKIPPED</div>`; renderGroup(skipped,"skipped"); }
+  if(completed.length) { html += `<div class="section-title">COMPLETED</div>`; renderGroup(completed,"completed"); }
+
+  document.getElementById("list").innerHTML = html;
+  localStorage.setItem("admissionGame2025", JSON.stringify(exams));
+}
+
+function addExam(){
+  const d = document.getElementById("date").value;
+  const u = document.getElementById("unit").value.trim();
+  if(!d || !u) return alert("Fill Date & Unit Name!");
+  const sH = parseInt(document.getElementById("sh").value || 12) + (document.getElementById("sampm").value==="PM" && document.getElementById("sh").value!=="12" ? 12 : 0);
+  const eH = parseInt(document.getElementById("eh").value || 12) + (document.getElementById("eampm").value==="PM" && document.getElementById("eh").value!=="12" ? 12 : 0);
+  const s = `${sH.toString().padStart(2,'0')}:${(document.getElementById("sm").value||"00").padStart(2,'0')}`;
+  const e = `${eH.toString().padStart(2,'0')}:${(document.getElementById("em").value||"00").padStart(2,'0')}`;
+  exams.push({d, s, e, u});
+  render();
+  document.getElementById("unit").value = "";
+  ["sh","sm","eh","em"].forEach(x => document.getElementById(x).value = "");
+}
+
+setInterval(render, 1000);
+render();
+</script>
+</body>
+</html>
